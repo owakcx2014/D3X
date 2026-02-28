@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D3X Hub | الإصدار المستقر</title>
+    <style>
+        :root { --neon: #bc13fe; --dark: #0f0c1f; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--dark); color: #e0e0e0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 20px; }
+        .container { width: 100%; max-width: 850px; background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(15px); border: 1px solid rgba(188, 19, 254, 0.3); border-radius: 25px; padding: 25px; margin-top: 30px; }
+        .brand { text-align: center; font-size: 2.8rem; font-weight: 900; color: var(--neon); text-shadow: 0 0 15px var(--neon); margin-bottom: 20px; }
+        .search-wrapper { display: flex; background: rgba(0,0,0,0.4); border: 2px solid var(--neon); border-radius: 50px; padding: 5px; }
+        .search-wrapper input { flex: 1; background: transparent; border: none; outline: none; color: white; padding: 10px 20px; font-size: 1.1rem; }
+        .search-wrapper button { background: var(--neon); border: none; border-radius: 50px; padding: 10px 25px; color: white; font-weight: bold; cursor: pointer; }
+        #results { margin-top: 25px; display: grid; gap: 15px; }
+        .card { background: rgba(188, 19, 254, 0.05); border: 1px solid rgba(188, 19, 254, 0.2); border-radius: 15px; padding: 15px; }
+        .card h3 { color: #fff; margin-bottom: 5px; font-size: 1.2rem; }
+        .card p { color: #aaa; font-size: 0.9rem; margin-bottom: 12px; }
+        .btn-group { display: flex; gap: 10px; }
+        .btn { flex: 1; padding: 10px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; color: white; }
+        .btn-copy { background: #1a73e8; }
+        .btn-view { background: #6a1b9a; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: #161225; border: 2px solid var(--neon); width: 90%; max-width: 650px; padding: 20px; border-radius: 20px; position: relative; }
+        pre { background: #000; color: #00ff00; padding: 15px; border-radius: 10px; overflow-x: auto; max-height: 350px; font-family: monospace; text-align: left; direction: ltr; margin-top: 15px; }
+        .close { position: absolute; top: 15px; right: 20px; color: #fff; font-size: 24px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="brand">D3X Hub</div>
+        <div class="search-wrapper">
+            <input type="text" id="inp" placeholder="ابحث عن سكربتك...">
+            <button onclick="search()">بحث</button>
+        </div>
+        <div id="results"></div>
+    </div>
+
+    <div id="modal" class="modal" onclick="closeM()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close" onclick="closeM()">&times;</span>
+            <h2 id="mTitle" style="color:var(--neon)">المعاينة</h2>
+            <pre id="mCode"></pre>
+        </div>
+    </div>
+
+    <script>
+        let scriptsData = []; // تخزين البيانات هنا للإصلاح
+
+        async function search() {
+            const q = document.getElementById('inp').value;
+            const res = document.getElementById('results');
+            if(!q) return;
+            
+            res.innerHTML = "<p style='text-align:center'>جاري البحث...</p>";
+            
+            try {
+                const response = await fetch(`https://corsproxy.io/?https://scriptblox.com/api/script/search?q=${encodeURIComponent(q)}&max=10`);
+                const data = await response.json();
+                scriptsData = data.result.scripts; // حفظ النتائج في المصفوفة
+                
+                res.innerHTML = "";
+                scriptsData.forEach((s, i) => {
+                    res.innerHTML += `
+                        <div class="card">
+                            <h3>${s.title}</h3>
+                            <p>اللعبة: ${s.game.name}</p>
+                            <div class="btn-group">
+                                <button class="btn btn-copy" onclick="copy(${i})">نسخ الكود 📋</button>
+                                <button class="btn btn-view" onclick="view(${i})">معاينة 🔍</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch(e) { res.innerHTML = "حدث خطأ أثناء الجلب."; }
+        }
+
+        function copy(i) {
+            const code = scriptsData[i].script;
+            navigator.clipboard.writeText(code);
+            alert("تم النسخ!");
+        }
+
+        function view(i) {
+            document.getElementById('mTitle').innerText = scriptsData[i].title;
+            document.getElementById('mCode').innerText = scriptsData[i].script;
+            document.getElementById('modal').style.display = "flex";
+        }
+
+        function closeM() { document.getElementById('modal').style.display = "none"; }
+    </script>
+</body>
+</html>
