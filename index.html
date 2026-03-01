@@ -3,88 +3,211 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>D3X Hub | الإصدار المستقر</title>
+    <title>D3X Hub | Official Edition</title>
     <style>
-        :root { --neon: #bc13fe; --dark: #0f0c1f; }
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-        body { background: var(--dark); color: #e0e0e0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 20px; }
-        .container { width: 100%; max-width: 850px; background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(15px); border: 1px solid rgba(188, 19, 254, 0.3); border-radius: 25px; padding: 25px; margin-top: 30px; }
+        /* تعريف متغيرات الألوان */
+        :root { 
+            --neon: #bc13fe; 
+            --bg: #0f0c1f; 
+            --card-bg: rgba(255, 255, 255, 0.03); 
+            --text: #e0e0e0;
+            --input-bg: rgba(0,0,0,0.4);
+            --discord: #5865F2;
+        }
+
+        .light-mode {
+            --bg: #f5f5f7;
+            --card-bg: #ffffff;
+            --text: #1d1d1f;
+            --input-bg: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; transition: all 0.3s ease; }
+        
+        body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 15px; }
+        
+        /* شريط التحكم العلوي */
+        .top-bar { width: 100%; max-width: 850px; display: flex; justify-content: space-between; gap: 8px; margin-bottom: 15px; }
+        .control-btn { flex: 1; background: rgba(188, 19, 254, 0.1); border: 1px solid var(--neon); color: var(--neon); padding: 10px; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+        .control-btn:hover { background: var(--neon); color: white; transform: translateY(-2px); }
+        .discord-btn { background: var(--discord) !important; border-color: var(--discord) !important; color: white !important; }
+
+        .container { 
+            width: 100%; max-width: 850px; 
+            background: var(--card-bg); 
+            backdrop-filter: blur(15px); 
+            border: 1px solid rgba(188, 19, 254, 0.3); 
+            border-radius: 20px; padding: 25px; flex-grow: 1;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
         .brand { text-align: center; font-size: 2.8rem; font-weight: 900; color: var(--neon); text-shadow: 0 0 15px var(--neon); margin-bottom: 20px; }
-        .search-wrapper { display: flex; background: rgba(0,0,0,0.4); border: 2px solid var(--neon); border-radius: 50px; padding: 5px; }
-        .search-wrapper input { flex: 1; background: transparent; border: none; outline: none; color: white; padding: 10px 20px; font-size: 1.1rem; }
+
+        .search-wrapper { display: flex; background: var(--input-bg); border: 2px solid var(--neon); border-radius: 50px; padding: 5px; box-shadow: 0 4px 15px rgba(188, 19, 254, 0.1); }
+        .search-wrapper input { flex: 1; background: transparent; border: none; outline: none; color: var(--text); padding: 10px 20px; font-size: 1rem; }
         .search-wrapper button { background: var(--neon); border: none; border-radius: 50px; padding: 10px 25px; color: white; font-weight: bold; cursor: pointer; }
+
         #results { margin-top: 25px; display: grid; gap: 15px; }
-        .card { background: rgba(188, 19, 254, 0.05); border: 1px solid rgba(188, 19, 254, 0.2); border-radius: 15px; padding: 15px; }
-        .card h3 { color: #fff; margin-bottom: 5px; font-size: 1.2rem; }
-        .card p { color: #aaa; font-size: 0.9rem; margin-bottom: 12px; }
+
+        .card { 
+            background: var(--card-bg); 
+            border: 1px solid rgba(188, 19, 254, 0.2); 
+            border-radius: 15px; padding: 18px; 
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card h3 { color: var(--neon); margin-bottom: 5px; font-size: 1.2rem; }
+        .card p { opacity: 0.8; font-size: 0.9rem; margin-bottom: 15px; }
+
         .btn-group { display: flex; gap: 10px; }
-        .btn { flex: 1; padding: 10px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; color: white; }
+        .btn { flex: 1; padding: 12px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; color: white; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 5px; }
         .btn-copy { background: #1a73e8; }
         .btn-view { background: #6a1b9a; }
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center; }
-        .modal-content { background: #161225; border: 2px solid var(--neon); width: 90%; max-width: 650px; padding: 20px; border-radius: 20px; position: relative; }
-        pre { background: #000; color: #00ff00; padding: 15px; border-radius: 10px; overflow-x: auto; max-height: 350px; font-family: monospace; text-align: left; direction: ltr; margin-top: 15px; }
-        .close { position: absolute; top: 15px; right: 20px; color: #fff; font-size: 24px; cursor: pointer; }
+        .btn:active { transform: scale(0.95); }
+
+        .footer { margin-top: 30px; padding: 20px; color: #888; font-size: 0.85rem; text-align: center; width: 100%; border-top: 1px solid rgba(188, 19, 254, 0.1); }
+
+        /* نافذة المعاينة */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; padding: 10px; }
+        .modal-content { background: var(--bg); border: 2px solid var(--neon); width: 100%; max-width: 700px; padding: 25px; border-radius: 20px; position: relative; max-height: 85vh; overflow-y: auto; }
+        pre { background: #000; color: #00ff00; padding: 15px; border-radius: 10px; overflow-x: auto; max-height: 400px; font-family: 'Courier New', monospace; text-align: left; direction: ltr; margin-top: 15px; font-size: 0.85rem; border: 1px solid #333; }
+        .close { position: absolute; top: 15px; right: 20px; color: var(--text); font-size: 30px; cursor: pointer; }
+
+        /* تعديلات الموبايل */
+        @media (max-width: 600px) {
+            .brand { font-size: 2rem; }
+            .top-bar { flex-wrap: wrap; }
+            .control-btn { font-size: 0.7rem; padding: 8px; }
+            .search-wrapper input { padding: 8px 12px; }
+        }
+
+        body.en { direction: ltr; }
     </style>
 </head>
-<body>
+<body id="body">
+
+    <div class="top-bar">
+        <button class="control-btn" onclick="toggleLang()" id="langBtn">English</button>
+        <a href="https://discord.gg/QhZsPzpp" target="_blank" class="control-btn discord-btn">Discord 💬</a>
+        <button class="control-btn" onclick="toggleTheme()" id="themeBtn">🌙 Mode</button>
+    </div>
 
     <div class="container">
         <div class="brand">D3X Hub</div>
         <div class="search-wrapper">
-            <input type="text" id="inp" placeholder="ابحث عن سكربتك...">
-            <button onclick="search()">بحث</button>
+            <input type="text" id="inp" placeholder="ابحث عن سكربت...">
+            <button onclick="search()" id="searchBtn">بحث</button>
         </div>
         <div id="results"></div>
     </div>
 
+    <footer class="footer" id="footerText">
+        حقوق الطبع والنشر محفوظة لـ D3M0N3T3R5 &copy; 2026
+    </footer>
+
     <div id="modal" class="modal" onclick="closeM()">
         <div class="modal-content" onclick="event.stopPropagation()">
             <span class="close" onclick="closeM()">&times;</span>
-            <h2 id="mTitle" style="color:var(--neon)">المعاينة</h2>
+            <h2 id="mTitle" style="color:var(--neon);">المعاينة</h2>
             <pre id="mCode"></pre>
         </div>
     </div>
 
     <script>
-        let scriptsData = []; // تخزين البيانات هنا للإصلاح
+        let scriptsData = [];
+        let currentLang = 'ar';
+        let isDark = true;
 
+        const translations = {
+            ar: {
+                placeholder: "ابحث عن سكربت...", searchBtn: "بحث", langBtn: "English",
+                loading: "جاري البحث عن السكربتات... 🔄", game: "اللعبة: ", copy: "نسخ 📋",
+                view: "معاينة 🔍", preview: "معاينة الكود", copied: "تم النسخ بنجاح! ✅",
+                error: "حدث خطأ في الجلب، حاول مجدداً.", footer: "حقوق الطبع والنشر محفوظة لـ D3M0N3T3R5 &copy; 2026",
+                dark: "🌙 وضع الليل", light: "☀️ وضع النهار"
+            },
+            en: {
+                placeholder: "Search for a script...", searchBtn: "Search", langBtn: "العربية",
+                loading: "Fetching scripts... 🔄", game: "Game: ", copy: "Copy 📋",
+                view: "View 🔍", preview: "Code Preview", copied: "Copied successfully! ✅",
+                error: "Fetch error, try again.", footer: "Copyright Reserved to D3M0N3T3R5 &copy; 2026",
+                dark: "🌙 Dark Mode", light: "☀️ Light Mode"
+            }
+        };
+
+        // تبديل الوضع (ليلي/نهاري)
+        function toggleTheme() {
+            isDark = !isDark;
+            document.body.classList.toggle('light-mode');
+            const themeBtn = document.getElementById('themeBtn');
+            themeBtn.innerText = isDark ? translations[currentLang].dark : translations[currentLang].light;
+        }
+
+        // تبديل اللغة
+        function toggleLang() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.body.className = isDark ? currentLang : currentLang + ' light-mode';
+            document.body.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            
+            document.getElementById('langBtn').innerText = translations[currentLang].langBtn;
+            document.getElementById('themeBtn').innerText = isDark ? translations[currentLang].dark : translations[currentLang].light;
+            document.getElementById('inp').placeholder = translations[currentLang].placeholder;
+            document.getElementById('searchBtn').innerText = translations[currentLang].searchBtn;
+            document.getElementById('mTitle').innerText = translations[currentLang].preview;
+            document.getElementById('footerText').innerHTML = translations[currentLang].footer;
+
+            if(scriptsData.length > 0) renderResults();
+        }
+
+        // البحث بـ Enter
+        document.getElementById("inp").addEventListener("keypress", (e) => { if (e.key === "Enter") search(); });
+
+        // وظيفة البحث الرئيسية
         async function search() {
             const q = document.getElementById('inp').value;
             const res = document.getElementById('results');
             if(!q) return;
             
-            res.innerHTML = "<p style='text-align:center'>جاري البحث...</p>";
+            res.innerHTML = `<p style='text-align:center; padding: 20px;'>${translations[currentLang].loading}</p>`;
             
             try {
                 const response = await fetch(`https://corsproxy.io/?https://scriptblox.com/api/script/search?q=${encodeURIComponent(q)}&max=10`);
                 const data = await response.json();
-                scriptsData = data.result.scripts; // حفظ النتائج في المصفوفة
-                
-                res.innerHTML = "";
-                scriptsData.forEach((s, i) => {
-                    res.innerHTML += `
-                        <div class="card">
-                            <h3>${s.title}</h3>
-                            <p>اللعبة: ${s.game.name}</p>
-                            <div class="btn-group">
-                                <button class="btn btn-copy" onclick="copy(${i})">نسخ الكود 📋</button>
-                                <button class="btn btn-view" onclick="view(${i})">معاينة 🔍</button>
-                            </div>
+                scriptsData = data.result.scripts;
+                renderResults();
+            } catch(e) { 
+                res.innerHTML = `<p style='text-align:center; color:red;'>${translations[currentLang].error}</p>`; 
+            }
+        }
+
+        // عرض النتائج
+        function renderResults() {
+            const res = document.getElementById('results');
+            res.innerHTML = "";
+            if(scriptsData.length === 0) {
+                res.innerHTML = "<p style='text-align:center'>No results found.</p>";
+                return;
+            }
+            scriptsData.forEach((s, i) => {
+                res.innerHTML += `
+                    <div class="card">
+                        <h3>${s.title}</h3>
+                        <p><b>${translations[currentLang].game}</b> ${s.game.name}</p>
+                        <div class="btn-group">
+                            <button class="btn btn-copy" onclick="copy(${i})">${translations[currentLang].copy}</button>
+                            <button class="btn btn-view" onclick="view(${i})">${translations[currentLang].view}</button>
                         </div>
-                    `;
-                });
-            } catch(e) { res.innerHTML = "حدث خطأ أثناء الجلب."; }
+                    </div>`;
+            });
         }
 
         function copy(i) {
-            const code = scriptsData[i].script;
-            navigator.clipboard.writeText(code);
-            alert("تم النسخ!");
+            navigator.clipboard.writeText(scriptsData[i].script);
+            alert(translations[currentLang].copied);
         }
 
         function view(i) {
-            document.getElementById('mTitle').innerText = scriptsData[i].title;
             document.getElementById('mCode').innerText = scriptsData[i].script;
             document.getElementById('modal').style.display = "flex";
         }
